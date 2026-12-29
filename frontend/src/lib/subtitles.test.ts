@@ -61,6 +61,19 @@ describe("segmentsToVtt", () => {
     );
   });
 
+  it("escapes literal transcript text without changing the timing arrow", () => {
+    const segments = [{ start: 0, end: 2, text: "<b>AT&T</b> --> ۵" }];
+    expect(segmentsToVtt(segments)).toBe(
+      "WEBVTT\n\n00:00:00.000 --> 00:00:02.000\n&lt;b&gt;AT&amp;T&lt;/b&gt; --&gt; ۵\n",
+    );
+  });
+
+  it("preserves spoken character references and leaves SRT text alone", () => {
+    const segments = [{ start: 1, end: 2, text: "Type &lt; for <" }];
+    expect(segmentsToVtt(segments)).toContain("Type &amp;lt; for &lt;");
+    expect(segmentsToSrt(segments)).toContain("Type &lt; for <");
+  });
+
   it("still emits a valid header with no segments", () => {
     expect(segmentsToVtt([])).toBe("WEBVTT\n");
   });

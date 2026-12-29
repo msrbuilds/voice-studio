@@ -38,7 +38,9 @@ export function segmentsToVtt(segments: AsrSegment[]): string {
     .map((s) => {
       const from = formatTimestamp(s.start, ".");
       const to = formatTimestamp(s.end, ".");
-      return `${from} --> ${to}\n${s.text}\n`;
+      // Transcripts are plain text. Escape only the cue payload, not the timing line.
+      const text = s.text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+      return `${from} --> ${to}\n${text}\n`;
     })
     .join("\n");
   return cues ? `WEBVTT\n\n${cues}` : "WEBVTT\n";
